@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ethiopia Food Security Crisis Hotspot Analysis</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0D1B2A}
+#header{background:#0D1B2A;color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #D4A843;position:relative;z-index:1000}
+#header h1{font-size:20px;font-weight:700;letter-spacing:0.5px}
+#header h1 span{color:#D4A843}
+#header .subtitle{font-size:12px;color:#9A9690;margin-top:2px}
+#header .sdg{background:#DBA212;color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:12px}
+#map{width:100%;height:calc(100vh - 52px)}
+.info-panel{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,0.15);max-width:280px;font-size:13px;line-height:1.5;color:#333}
+.info-panel h4{margin:0 0 8px;font-size:15px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:6px}
+.info-panel .stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f0}
+.info-panel .stat:last-child{border:none}
+.info-panel .stat-val{font-weight:700}
+.legend{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.15);font-size:12px;line-height:1.6;color:#333;min-width:180px}
+.legend h4{margin:0 0 8px;font-size:14px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:6px}
+.legend-item{display:flex;align-items:center;gap:8px;padding:2px 0}
+.legend-item i{width:18px;height:14px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,0.1);flex-shrink:0}
+.layer-control{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.15);font-size:13px}
+.layer-control h4{margin:0 0 10px;font-size:14px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:6px}
+.layer-btn{display:block;width:100%;padding:10px 14px;margin:4px 0;border:2px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:#555;text-align:left;transition:all 0.2s}
+.layer-btn:hover{border-color:#D4A843;color:#333}
+.layer-btn.active{border-color:#0D1B2A;background:#0D1B2A;color:#fff}
+.layer-btn .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.popup-content{font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.6;min-width:240px}
+.popup-content h3{font-size:15px;color:#0D1B2A;margin:0 0 4px;border-bottom:2px solid #D4A843;padding-bottom:6px}
+.popup-content .region{font-size:12px;color:#888;margin-bottom:10px}
+.popup-content table{width:100%;border-collapse:collapse}
+.popup-content td{padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:12px}
+.popup-content td:first-child{color:#888}
+.popup-content td:last-child{text-align:right;font-weight:600}
+.popup-content .badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;color:#fff}
+.ipc-1{background:#81C784}.ipc-2{background:#F9A825}.ipc-3{background:#E65100}
+.hot-badge{background:#C62828}.cold-badge{background:#1565C0}.ns-badge{background:#9E9E9E}
+</style>
+</head>
+<body>
+<div id="header">
+  <div>
+    <h1><span>ETHIOPIA</span> Food Security Crisis Hotspot Analysis</h1>
+    <div class="subtitle">Bivariate Spatial Analysis: Getis-Ord Gi* &#215; Local Moran's I | Woreda Level | Oct 2025 &#8211; Jan 2026</div>
+  </div>
+  <div class="sdg">SDG 2: ZERO HUNGER</div>
+</div>
+<div id="map"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="data.js"></script>
+<script>
+// Convert TopoJSON to GeoJSON — shared arcs means ZERO GAPS between polygons
+var geojsonData = topojson.feature(ethiopiaTopoData, ethiopiaTopoData.objects.data);
+
+var map = L.map('map', {center:[8.5,39.5], zoom:6, zoomControl:false, maxBounds:[[2,32],[16,49]]});
+L.control.zoom({position:'topright'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:12}).addTo(map);
+var labelLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:12,pane:'shadowPane'});
+
+var ipcColors = {1:'#81C784', 2:'#F9A825', 3:'#E65100'};
+var hotspotColors = {'Hot Spot 99%':'#B71C1C','Hot Spot 95%':'#D32F2F','Hot Spot 90%':'#EF5350','Not Significant':'#E0E0E0','Cold Spot 90%':'#64B5F6','Cold Spot 95%':'#1E88E5','Cold Spot 99%':'#0D47A1'};
+var lisaColors = {'High-High':'#C62828','High-Low':'#EF9A9A','Low-High':'#90CAF9','Low-Low':'#1565C0','Not Significant':'#E0E0E0'};
+
+// KEY FIX: stroke color = fill color eliminates any remaining visual seams
+function ipcStyle(f){var c=ipcColors[f.properties.ipc_phase]||'#ccc';return{fillColor:c,weight:0.5,opacity:1,color:c,fillOpacity:0.85}}
+function hotspotStyle(f){var c=hotspotColors[f.properties.hotspot_cl]||'#ccc';return{fillColor:c,weight:0.5,opacity:1,color:c,fillOpacity:0.85}}
+function lisaStyle(f){var c=lisaColors[f.properties.lisa_class]||'#ccc';return{fillColor:c,weight:0.5,opacity:1,color:c,fillOpacity:0.85}}
+
+function formatNum(n){if(n===null||n===undefined||isNaN(n))return'—';return Number(n).toLocaleString()}
+
+function makePopup(f){
+  var p=f.properties;
+  var ipcBadge='<span class="badge ipc-'+p.ipc_phase+'">'+(p.descriptio||'N/A')+'</span>';
+  var hsCl=p.hotspot_cl||'N/A';
+  var hsClass=hsCl.includes('Hot')?'hot-badge':hsCl.includes('Cold')?'cold-badge':'ns-badge';
+  var hsBadge='<span class="badge '+hsClass+'">'+hsCl+'</span>';
+  return '<div class="popup-content"><h3>'+(p.ADMIN3||'Unknown')+'</h3><div class="region">'+(p.ADMIN2||'')+', '+(p.ADMIN1||'')+'</div><table>'+
+    '<tr><td>IPC Phase</td><td>'+ipcBadge+'</td></tr>'+
+    '<tr><td>Population</td><td>'+formatNum(p.pop_total)+'</td></tr>'+
+    '<tr><td>Est. Food Insecure</td><td style="color:#C62828;font-weight:700">'+formatNum(p.food_insec)+'</td></tr>'+
+    '<tr><td>Food Insecurity Rate</td><td>'+(p.food_ins_1||0)+'%</td></tr>'+
+    '<tr><td>Hot Spot Class</td><td>'+hsBadge+'</td></tr>'+
+    '<tr><td>LISA Cluster</td><td>'+(p.lisa_class||'N/A')+'</td></tr>'+
+    '<tr><td>Gi* Z-Score</td><td>'+(p.gi_zscore||'N/A')+'</td></tr></table></div>';
+}
+
+function onEachFeature(f,layer){
+  layer.bindPopup(makePopup(f),{maxWidth:300});
+  layer.on({
+    mouseover:function(e){e.target.setStyle({weight:2.5,color:'#D4A843',fillOpacity:0.95});e.target.bringToFront()},
+    mouseout:function(e){activeLayer.resetStyle(e.target)}
+  });
+}
+
+var ipcLayer = L.geoJSON(geojsonData,{style:ipcStyle,onEachFeature:onEachFeature});
+var hotspotLayer = L.geoJSON(geojsonData,{style:hotspotStyle,onEachFeature:onEachFeature});
+var lisaLayer = L.geoJSON(geojsonData,{style:lisaStyle,onEachFeature:onEachFeature});
+var activeLayer = ipcLayer;
+ipcLayer.addTo(map);
+labelLayer.addTo(map);
+
+// Layer control
+var lc = L.control({position:'topleft'});
+lc.onAdd=function(){var d=L.DomUtil.create('div','layer-control');d.innerHTML='<h4>Map Layers</h4><button class="layer-btn active" id="btn-ipc" onclick="switchLayer(\'ipc\')"><span class="dot" style="background:#E65100"></span>IPC Phase Classification</button><button class="layer-btn" id="btn-hotspot" onclick="switchLayer(\'hotspot\')"><span class="dot" style="background:#B71C1C"></span>Hot Spot Analysis (Gi*)</button><button class="layer-btn" id="btn-lisa" onclick="switchLayer(\'lisa\')"><span class="dot" style="background:#C62828"></span>LISA Cluster Analysis</button>';L.DomEvent.disableClickPropagation(d);return d};
+lc.addTo(map);
+
+// Legend
+var lg = L.control({position:'bottomleft'});
+lg.onAdd=function(){var d=L.DomUtil.create('div','legend');d.id='legend-content';d.innerHTML=getIpcLegend();return d};
+lg.addTo(map);
+
+function getIpcLegend(){return '<h4>IPC Food Security Phase</h4><div class="legend-item"><i style="background:#81C784"></i> Phase 1 – Minimal (724)</div><div class="legend-item"><i style="background:#F9A825"></i> Phase 2 – Stressed (278)</div><div class="legend-item"><i style="background:#E65100"></i> Phase 3 – Crisis (132)</div>'}
+function getHotspotLegend(){return '<h4>Hot Spot Analysis (Gi*)</h4><div class="legend-item"><i style="background:#B71C1C"></i> Hot Spot 99% CI (128)</div><div class="legend-item"><i style="background:#D32F2F"></i> Hot Spot 95% CI (67)</div><div class="legend-item"><i style="background:#EF5350"></i> Hot Spot 90% CI (35)</div><div class="legend-item"><i style="background:#E0E0E0"></i> Not Significant (372)</div><div class="legend-item"><i style="background:#64B5F6"></i> Cold Spot 90% CI (108)</div><div class="legend-item"><i style="background:#1E88E5"></i> Cold Spot 95% CI (58)</div><div class="legend-item"><i style="background:#0D47A1"></i> Cold Spot 99% CI (366)</div>'}
+function getLisaLegend(){return '<h4>LISA Cluster Analysis</h4><div class="legend-item"><i style="background:#C62828"></i> High-High – Crisis cluster (228)</div><div class="legend-item"><i style="background:#EF9A9A"></i> High-Low – Outlier (5)</div><div class="legend-item"><i style="background:#90CAF9"></i> Low-High – Outlier (8)</div><div class="legend-item"><i style="background:#1565C0"></i> Low-Low – Secure cluster (133)</div><div class="legend-item"><i style="background:#E0E0E0"></i> Not Significant (760)</div>'}
+
+// Stats panel
+var sc = L.control({position:'bottomright'});
+sc.onAdd=function(){var d=L.DomUtil.create('div','info-panel');d.innerHTML='<h4>Key Statistics</h4><div class="stat"><span>Woredas Analyzed</span><span class="stat-val">1,134</span></div><div class="stat"><span>Total Population</span><span class="stat-val">100.8M</span></div><div class="stat"><span>Est. Food Insecure</span><span class="stat-val" style="color:#C62828">11.7M</span></div><div class="stat"><span>Crisis Woredas (IPC 3)</span><span class="stat-val" style="color:#E65100">132</span></div><div class="stat"><span>Global Moran\'s I</span><span class="stat-val" style="color:#1565C0">0.77</span></div><div class="stat"><span>Confirmed Hot Spots</span><span class="stat-val" style="color:#B71C1C">230</span></div><div style="margin-top:10px;padding-top:8px;border-top:1px solid #eee;font-size:11px;color:#999">Data: FEWS NET/USAID<br>Period: Oct 2025 – Jan 2026<br>Cartographer: Kalid Hassen Yasin<br>Advanced Cartography • CDE 2025</div>';L.DomEvent.disableClickPropagation(d);return d};
+sc.addTo(map);
+
+function switchLayer(type){
+  map.removeLayer(ipcLayer);map.removeLayer(hotspotLayer);map.removeLayer(lisaLayer);
+  document.getElementById('btn-ipc').classList.remove('active');
+  document.getElementById('btn-hotspot').classList.remove('active');
+  document.getElementById('btn-lisa').classList.remove('active');
+  var lg=document.getElementById('legend-content');
+  if(type==='ipc'){ipcLayer.addTo(map);activeLayer=ipcLayer;document.getElementById('btn-ipc').classList.add('active');lg.innerHTML=getIpcLegend()}
+  else if(type==='hotspot'){hotspotLayer.addTo(map);activeLayer=hotspotLayer;document.getElementById('btn-hotspot').classList.add('active');lg.innerHTML=getHotspotLegend()}
+  else{lisaLayer.addTo(map);activeLayer=lisaLayer;document.getElementById('btn-lisa').classList.add('active');lg.innerHTML=getLisaLegend()}
+}
+</script>
+</body>
+</html>
