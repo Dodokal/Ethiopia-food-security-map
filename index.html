@@ -7,71 +7,86 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0D1B2A}
-#header{background:#0D1B2A;color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #D4A843;position:relative;z-index:1000}
-#header h1{font-size:20px;font-weight:700;letter-spacing:0.5px}
-#header h1 span{color:#D4A843}
-#header .subtitle{font-size:12px;color:#9A9690;margin-top:2px}
-#header .sdg{background:#DBA212;color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:12px}
-#map{width:100%;height:calc(100vh - 52px)}
-.info-panel{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,0.15);max-width:280px;font-size:13px;line-height:1.5;color:#333}
-.info-panel h4{margin:0 0 8px;font-size:15px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:6px}
-.info-panel .stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0D1B2A;display:flex;flex-direction:column;height:100vh}
+#header{background:#0D1B2A;color:#fff;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #D4A843;flex-shrink:0}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-left img{border-radius:6px}
+.header-text h1{font-size:18px;font-weight:700;letter-spacing:0.5px}
+.header-text h1 span{color:#D4A843}
+.header-text .subtitle{font-size:11px;color:#9A9690;margin-top:1px}
+.sdg-badge{background:#DBA212;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px}
+#map{flex:1;width:100%}
+#footer{background:#0D1B2A;padding:6px 20px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #D4A843;flex-shrink:0}
+.footer-logos img{height:28px;opacity:0.9}
+.footer-text{font-size:10px;color:#7A766E;text-align:right;line-height:1.4}
+.info-panel{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.15);max-width:260px;font-size:12px;line-height:1.5;color:#333}
+.info-panel h4{margin:0 0 6px;font-size:14px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:5px}
+.info-panel .stat{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f0f0f0}
 .info-panel .stat:last-child{border:none}
 .info-panel .stat-val{font-weight:700}
-.legend{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.15);font-size:12px;line-height:1.6;color:#333;min-width:180px}
-.legend h4{margin:0 0 8px;font-size:14px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:6px}
-.legend-item{display:flex;align-items:center;gap:8px;padding:2px 0}
-.legend-item i{width:18px;height:14px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,0.1);flex-shrink:0}
-.layer-control{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.15);font-size:13px}
-.layer-control h4{margin:0 0 10px;font-size:14px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:6px}
-.layer-btn{display:block;width:100%;padding:10px 14px;margin:4px 0;border:2px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:#555;text-align:left;transition:all 0.2s}
+.legend{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,0.15);font-size:11px;line-height:1.5;color:#333;min-width:170px}
+.legend h4{margin:0 0 6px;font-size:13px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:5px}
+.legend-item{display:flex;align-items:center;gap:7px;padding:1px 0}
+.legend-item i{width:16px;height:12px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,0.1);flex-shrink:0}
+.layer-control{background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);border-radius:10px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,0.15);font-size:12px}
+.layer-control h4{margin:0 0 8px;font-size:13px;color:#0D1B2A;border-bottom:2px solid #D4A843;padding-bottom:5px}
+.layer-btn{display:block;width:100%;padding:8px 12px;margin:3px 0;border:2px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:12px;font-weight:500;color:#555;text-align:left;transition:all 0.2s}
 .layer-btn:hover{border-color:#D4A843;color:#333}
 .layer-btn.active{border-color:#0D1B2A;background:#0D1B2A;color:#fff}
-.layer-btn .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
-.popup-content{font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.6;min-width:240px}
-.popup-content h3{font-size:15px;color:#0D1B2A;margin:0 0 4px;border-bottom:2px solid #D4A843;padding-bottom:6px}
-.popup-content .region{font-size:12px;color:#888;margin-bottom:10px}
+.layer-btn .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.popup-content{font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;line-height:1.5;min-width:220px}
+.popup-content h3{font-size:14px;color:#0D1B2A;margin:0 0 3px;border-bottom:2px solid #D4A843;padding-bottom:5px}
+.popup-content .region{font-size:11px;color:#888;margin-bottom:8px}
 .popup-content table{width:100%;border-collapse:collapse}
-.popup-content td{padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:12px}
+.popup-content td{padding:3px 0;border-bottom:1px solid #f0f0f0;font-size:11px}
 .popup-content td:first-child{color:#888}
 .popup-content td:last-child{text-align:right;font-weight:600}
-.popup-content .badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;color:#fff}
+.popup-content .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#fff}
 .ipc-1{background:#81C784}.ipc-2{background:#F9A825}.ipc-3{background:#E65100}
 .hot-badge{background:#C62828}.cold-badge{background:#1565C0}.ns-badge{background:#9E9E9E}
 </style>
 </head>
 <body>
 <div id="header">
-  <div>
-    <h1><span>ETHIOPIA</span> Food Security Crisis Hotspot Analysis</h1>
-    <div class="subtitle">Bivariate Spatial Analysis: Getis-Ord Gi* &#215; Local Moran's I | Woreda Level | Oct 2025 &#8211; Jan 2026</div>
+  <div class="header-left">
+    <img src="data:image/png;base64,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" width="40" height="40" alt="SDG 2">
+    <div class="header-text">
+      <h1><span>ETHIOPIA</span> Food Security Crisis Hotspot Analysis</h1>
+      <div class="subtitle">Bivariate Spatial Analysis: Getis-Ord Gi* &#215; Local Moran&#8217;s I | Woreda Level | Oct 2025 &#8211; Jan 2026</div>
+    </div>
   </div>
-  <div class="sdg">SDG 2: ZERO HUNGER</div>
+  <div class="sdg-badge">SDG 2: ZERO HUNGER</div>
 </div>
 <div id="map"></div>
+<div id="footer">
+  <div class="footer-logos">
+    <img src="data:image/png;base64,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" alt="Institutional Logos">
+  </div>
+  <div class="footer-text">
+    Cartographer: Kalid Hassen Yasin &#8226; Advanced Cartography &#8226; CDE 2025 &#8226; University of Salzburg
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="data.js"></script>
 <script>
-// Convert TopoJSON to GeoJSON — shared arcs means ZERO GAPS between polygons
-var geojsonData = topojson.feature(ethiopiaTopoData, ethiopiaTopoData.objects.data);
-
-var map = L.map('map', {center:[8.5,39.5], zoom:6, zoomControl:false, maxBounds:[[2,32],[16,49]]});
+var geojsonData=topojson.feature(ethiopiaTopoData,ethiopiaTopoData.objects.data);
+var map=L.map('map',{center:[8.5,39.5],zoom:6,zoomControl:false,maxBounds:[[2,32],[16,49]]});
 L.control.zoom({position:'topright'}).addTo(map);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:12}).addTo(map);
-var labelLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:12,pane:'shadowPane'});
+var labelLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:12,pane:'shadowPane'});
 
-var ipcColors = {1:'#81C784', 2:'#F9A825', 3:'#E65100'};
-var hotspotColors = {'Hot Spot 99%':'#B71C1C','Hot Spot 95%':'#D32F2F','Hot Spot 90%':'#EF5350','Not Significant':'#E0E0E0','Cold Spot 90%':'#64B5F6','Cold Spot 95%':'#1E88E5','Cold Spot 99%':'#0D47A1'};
-var lisaColors = {'High-High':'#C62828','High-Low':'#EF9A9A','Low-High':'#90CAF9','Low-Low':'#1565C0','Not Significant':'#E0E0E0'};
+var ipcColors={1:'#81C784',2:'#F9A825',3:'#E65100'};
+var hotspotColors={'Hot Spot 99%':'#B71C1C','Hot Spot 95%':'#D32F2F','Hot Spot 90%':'#EF5350','Not Significant':'#E0E0E0','Cold Spot 90%':'#64B5F6','Cold Spot 95%':'#1E88E5','Cold Spot 99%':'#0D47A1'};
+var lisaColors={'High-High':'#C62828','High-Low':'#EF9A9A','Low-High':'#90CAF9','Low-Low':'#1565C0','Not Significant':'#E0E0E0'};
 
-// KEY FIX: stroke color = fill color eliminates any remaining visual seams
 function ipcStyle(f){var c=ipcColors[f.properties.ipc_phase]||'#ccc';return{fillColor:c,weight:0.5,opacity:1,color:c,fillOpacity:0.85}}
 function hotspotStyle(f){var c=hotspotColors[f.properties.hotspot_cl]||'#ccc';return{fillColor:c,weight:0.5,opacity:1,color:c,fillOpacity:0.85}}
 function lisaStyle(f){var c=lisaColors[f.properties.lisa_class]||'#ccc';return{fillColor:c,weight:0.5,opacity:1,color:c,fillOpacity:0.85}}
 
-function formatNum(n){if(n===null||n===undefined||isNaN(n))return'—';return Number(n).toLocaleString()}
+function formatNum(n){if(n===null||n===undefined||isNaN(n))return'\u2014';return Number(n).toLocaleString()}
 
 function makePopup(f){
   var p=f.properties;
@@ -90,37 +105,34 @@ function makePopup(f){
 }
 
 function onEachFeature(f,layer){
-  layer.bindPopup(makePopup(f),{maxWidth:300});
+  layer.bindPopup(makePopup(f),{maxWidth:280});
   layer.on({
     mouseover:function(e){e.target.setStyle({weight:2.5,color:'#D4A843',fillOpacity:0.95});e.target.bringToFront()},
     mouseout:function(e){activeLayer.resetStyle(e.target)}
   });
 }
 
-var ipcLayer = L.geoJSON(geojsonData,{style:ipcStyle,onEachFeature:onEachFeature});
-var hotspotLayer = L.geoJSON(geojsonData,{style:hotspotStyle,onEachFeature:onEachFeature});
-var lisaLayer = L.geoJSON(geojsonData,{style:lisaStyle,onEachFeature:onEachFeature});
-var activeLayer = ipcLayer;
+var ipcLayer=L.geoJSON(geojsonData,{style:ipcStyle,onEachFeature:onEachFeature});
+var hotspotLayer=L.geoJSON(geojsonData,{style:hotspotStyle,onEachFeature:onEachFeature});
+var lisaLayer=L.geoJSON(geojsonData,{style:lisaStyle,onEachFeature:onEachFeature});
+var activeLayer=ipcLayer;
 ipcLayer.addTo(map);
 labelLayer.addTo(map);
 
-// Layer control
-var lc = L.control({position:'topleft'});
+var lc=L.control({position:'topleft'});
 lc.onAdd=function(){var d=L.DomUtil.create('div','layer-control');d.innerHTML='<h4>Map Layers</h4><button class="layer-btn active" id="btn-ipc" onclick="switchLayer(\'ipc\')"><span class="dot" style="background:#E65100"></span>IPC Phase Classification</button><button class="layer-btn" id="btn-hotspot" onclick="switchLayer(\'hotspot\')"><span class="dot" style="background:#B71C1C"></span>Hot Spot Analysis (Gi*)</button><button class="layer-btn" id="btn-lisa" onclick="switchLayer(\'lisa\')"><span class="dot" style="background:#C62828"></span>LISA Cluster Analysis</button>';L.DomEvent.disableClickPropagation(d);return d};
 lc.addTo(map);
 
-// Legend
-var lg = L.control({position:'bottomleft'});
+var lg=L.control({position:'bottomleft'});
 lg.onAdd=function(){var d=L.DomUtil.create('div','legend');d.id='legend-content';d.innerHTML=getIpcLegend();return d};
 lg.addTo(map);
 
-function getIpcLegend(){return '<h4>IPC Food Security Phase</h4><div class="legend-item"><i style="background:#81C784"></i> Phase 1 – Minimal (724)</div><div class="legend-item"><i style="background:#F9A825"></i> Phase 2 – Stressed (278)</div><div class="legend-item"><i style="background:#E65100"></i> Phase 3 – Crisis (132)</div>'}
+function getIpcLegend(){return '<h4>IPC Food Security Phase</h4><div class="legend-item"><i style="background:#81C784"></i> Phase 1 \u2013 Minimal (724)</div><div class="legend-item"><i style="background:#F9A825"></i> Phase 2 \u2013 Stressed (278)</div><div class="legend-item"><i style="background:#E65100"></i> Phase 3 \u2013 Crisis (132)</div>'}
 function getHotspotLegend(){return '<h4>Hot Spot Analysis (Gi*)</h4><div class="legend-item"><i style="background:#B71C1C"></i> Hot Spot 99% CI (128)</div><div class="legend-item"><i style="background:#D32F2F"></i> Hot Spot 95% CI (67)</div><div class="legend-item"><i style="background:#EF5350"></i> Hot Spot 90% CI (35)</div><div class="legend-item"><i style="background:#E0E0E0"></i> Not Significant (372)</div><div class="legend-item"><i style="background:#64B5F6"></i> Cold Spot 90% CI (108)</div><div class="legend-item"><i style="background:#1E88E5"></i> Cold Spot 95% CI (58)</div><div class="legend-item"><i style="background:#0D47A1"></i> Cold Spot 99% CI (366)</div>'}
-function getLisaLegend(){return '<h4>LISA Cluster Analysis</h4><div class="legend-item"><i style="background:#C62828"></i> High-High – Crisis cluster (228)</div><div class="legend-item"><i style="background:#EF9A9A"></i> High-Low – Outlier (5)</div><div class="legend-item"><i style="background:#90CAF9"></i> Low-High – Outlier (8)</div><div class="legend-item"><i style="background:#1565C0"></i> Low-Low – Secure cluster (133)</div><div class="legend-item"><i style="background:#E0E0E0"></i> Not Significant (760)</div>'}
+function getLisaLegend(){return '<h4>LISA Cluster Analysis</h4><div class="legend-item"><i style="background:#C62828"></i> High-High \u2013 Crisis cluster (228)</div><div class="legend-item"><i style="background:#EF9A9A"></i> High-Low \u2013 Outlier (5)</div><div class="legend-item"><i style="background:#90CAF9"></i> Low-High \u2013 Outlier (8)</div><div class="legend-item"><i style="background:#1565C0"></i> Low-Low \u2013 Secure cluster (133)</div><div class="legend-item"><i style="background:#E0E0E0"></i> Not Significant (760)</div>'}
 
-// Stats panel
-var sc = L.control({position:'bottomright'});
-sc.onAdd=function(){var d=L.DomUtil.create('div','info-panel');d.innerHTML='<h4>Key Statistics</h4><div class="stat"><span>Woredas Analyzed</span><span class="stat-val">1,134</span></div><div class="stat"><span>Total Population</span><span class="stat-val">100.8M</span></div><div class="stat"><span>Est. Food Insecure</span><span class="stat-val" style="color:#C62828">11.7M</span></div><div class="stat"><span>Crisis Woredas (IPC 3)</span><span class="stat-val" style="color:#E65100">132</span></div><div class="stat"><span>Global Moran\'s I</span><span class="stat-val" style="color:#1565C0">0.77</span></div><div class="stat"><span>Confirmed Hot Spots</span><span class="stat-val" style="color:#B71C1C">230</span></div><div style="margin-top:10px;padding-top:8px;border-top:1px solid #eee;font-size:11px;color:#999">Data: FEWS NET/USAID<br>Period: Oct 2025 – Jan 2026<br>Cartographer: Kalid Hassen Yasin<br>Advanced Cartography • CDE 2025</div>';L.DomEvent.disableClickPropagation(d);return d};
+var sc=L.control({position:'bottomright'});
+sc.onAdd=function(){var d=L.DomUtil.create('div','info-panel');d.innerHTML='<h4>Key Statistics</h4><div class="stat"><span>Woredas Analyzed</span><span class="stat-val">1,134</span></div><div class="stat"><span>Total Population</span><span class="stat-val">100.8M</span></div><div class="stat"><span>Est. Food Insecure</span><span class="stat-val" style="color:#C62828">11.7M</span></div><div class="stat"><span>Crisis Woredas (IPC 3)</span><span class="stat-val" style="color:#E65100">132</span></div><div class="stat"><span>Global Moran\'s I</span><span class="stat-val" style="color:#1565C0">0.77</span></div><div class="stat"><span>Confirmed Hot Spots</span><span class="stat-val" style="color:#B71C1C">230</span></div><div style="margin-top:8px;padding-top:6px;border-top:1px solid #eee;font-size:10px;color:#999">Data: FEWS NET/USAID<br>Period: Oct 2025 \u2013 Jan 2026</div>';L.DomEvent.disableClickPropagation(d);return d};
 sc.addTo(map);
 
 function switchLayer(type){
